@@ -17,7 +17,7 @@ export default function RootLayout() {
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          {/* À compléter : déclarer ici l'écran de modification d'un rêve. */}
+          <Stack.Screen name="dream/[id]" options={{ title: 'Modifier le rêve' }} />
         </Stack>
       </ThemeProvider>
     </SQLiteProvider>

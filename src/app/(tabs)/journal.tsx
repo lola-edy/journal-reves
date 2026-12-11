@@ -1,6 +1,6 @@
 // Onglet « Journal » : la liste des rêves, lue depuis la base SQLite.
 
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 
@@ -39,6 +39,7 @@ export default function JournalScreen() {
           await load();
           setRefreshing(false);
         }}
+        onPressDream={(dream) => router.push({ pathname: '/dream/[id]', params: { id: dream.id } })}
       />
     </Screen>
   );
