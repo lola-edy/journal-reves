@@ -1,4 +1,4 @@
-// Barre de recherche et filtres du Journal : mots-clés, type de rêve, tonalité et tag.
+// Barre de recherche et filtres du Journal : mots-clés, type, tonalité, tag et lieu.
 // Chaque filtre propose « Tous », qui le désactive (valeur undefined).
 // Le composant n'interroge pas la base : il appelle `onChange` avec les nouveaux filtres,
 // et c'est le Journal qui relance la recherche.
@@ -22,12 +22,14 @@ type Props = {
   onChange: (filters: Filters) => void;
   /** Tags proposés dans le filtre (ceux utilisés par au moins un rêve). */
   tags: Tag[];
+  /** Lieux proposés dans le filtre (ceux déjà saisis). */
+  places: string[];
 };
 
 /** Valeur du Picker qui correspond à « Tous » (pas de filtre). */
-const ALL = 'all';
+const ALL = '__all__';
 
-export default function DreamFilters({ value, onChange, tags }: Props) {
+export default function DreamFilters({ value, onChange, tags, places }: Props) {
   const theme = useTheme();
   const query = useNativeState(value.query ?? '');
 
@@ -41,7 +43,7 @@ export default function DreamFilters({ value, onChange, tags }: Props) {
         <TextInput
           value={query}
           onChangeText={(text) => onChange({ ...value, query: text })}
-          placeholder="Rechercher : mot-clé, personnage, tag…"
+          placeholder="Rechercher : mot-clé, personnage, lieu, tag…"
           accessibilityLabel="Rechercher"
           autoCapitalize="none"
           style={{ width: '100%' }}
@@ -88,6 +90,21 @@ export default function DreamFilters({ value, onChange, tags }: Props) {
             <Picker.Item label="Tous" value={ALL} />
             {tags.map((tag) => (
               <Picker.Item key={tag.id} label={`#${tag.label}`} value={tag.id} />
+            ))}
+          </Picker>
+        </Row>
+
+        <Row alignment="center" spacing={12}>
+          <Text>Lieu</Text>
+          <Picker
+            selectedValue={value.place ?? ALL}
+            onValueChange={(selected) =>
+              onChange({ ...value, place: selected === ALL ? undefined : String(selected) })
+            }
+            accessibilityLabel="Filtrer par lieu">
+            <Picker.Item label="Tous" value={ALL} />
+            {places.map((place) => (
+              <Picker.Item key={place} label={place} value={place} />
             ))}
           </Picker>
         </Row>

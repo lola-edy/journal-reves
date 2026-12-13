@@ -15,6 +15,7 @@ export type DreamFilters = {
   type?: DreamType; // filtre par type de rêve
   tone?: Tone; // filtre par tonalité
   tagId?: string; // filtre par tag (identifiant)
+  place?: string; // filtre par lieu (comparaison sans tenir compte de la casse)
 };
 
 /** Une ligne de la table `dreams`, avec ses tags agrégés en JSON. */
@@ -119,6 +120,10 @@ export async function searchDreams(db: SQLiteDatabase, filters: DreamFilters = {
     where.push('d.id IN (SELECT dream_id FROM dream_tags WHERE tag_id = ?)');
     params.push(filters.tagId);
   }
+    if (filters.place) {
+    where.push('d.place = ? COLLATE NOCASE'); // « paris » et « Paris » sont le même lieu
+    params.push(filters.place);
+  }
 
   const sql = `${SELECT_DREAMS}
     ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
@@ -137,6 +142,17 @@ export async function listTags(db: SQLiteDatabase): Promise<Tag[]> {
      WHERE EXISTS (SELECT 1 FROM dream_tags dt WHERE dt.tag_id = t.id)`,
   );
   return tags.sort((a, b) => a.label.localeCompare(b.label, 'fr'));
+}
+
+/** Les lieux déjà saisis (sans doublon, sans tenir compte de la casse), triés. */
+export async function listPlaces(db: SQLiteDatabase): Promise<string[]> {
+  const rows = await db.getAllAsync<{ place: string }>(
+    `SELECT place FROM dreams
+     WHERE place <> ''
+     GROUP BY place COLLATE NOCASE
+     ORDER BY place COLLATE NOCASE`,
+  );
+  return rows.map((row) => row.place);
 }
 
 export async function getDream(db: SQLiteDatabase, id: string): Promise<Dream | null> {
