@@ -22,9 +22,13 @@ type Props = {
 };
 
 /** Résumé affiché sous le récit : « 2 déc. 2026 · Lucide · #vol #ville » */
+/** Résumé affiché sous le récit : « 2 déc. 2026 · Lucide · Paris · #vol #ville » */
 function summary(dream: Dream): string {
   const tags = dream.tags.map((tag) => `#${tag.label}`).join(' ');
-  return `${formatDate(dream.dreamDate)} · ${DREAM_TYPE_LABELS[dream.type]} · ${tags}`;
+  const parts = [formatDate(dream.dreamDate), DREAM_TYPE_LABELS[dream.type]];
+  if (dream.place) parts.push(dream.place);
+  parts.push(tags);
+  return parts.join(' · ');
 }
 
 export default function DreamList({

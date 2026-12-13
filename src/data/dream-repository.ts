@@ -26,6 +26,7 @@ type DreamRow = {
   tone: Tone;
   clarity: number;
   characters: string;
+  place: string;
   tags: string;
   created_at: string;
   updated_at: string;
@@ -40,6 +41,7 @@ function rowToDream(row: DreamRow): Dream {
     tone: row.tone,
     clarity: row.clarity,
     characters: JSON.parse(row.characters) as string[],
+    place: row.place,
     // LEFT JOIN : un rêve sans tag renvoie [{ id: null }] → on le filtre, puis on trie
     tags: (JSON.parse(row.tags) as (Tag | { id: null })[])
       .filter((tag): tag is Tag => tag.id !== null)
@@ -51,9 +53,8 @@ function rowToDream(row: DreamRow): Dream {
 
 /** Texte « à plat » utilisé par la recherche par mots-clés. */
 function buildSearchText(input: DreamInput): string {
-  return normalizeLabel([input.text, ...input.characters, ...input.tags].join(' '));
+  return normalizeLabel([input.text, ...input.characters, input.place, ...input.tags].join(' '));
 }
-
 /**
  * Retrouve ou crée chaque tag. La colonne `normalized` est UNIQUE :
  * c'est la base de données qui garantit qu'un même tag n'existe qu'une fois.
@@ -149,8 +150,8 @@ export async function createDream(db: SQLiteDatabase, input: DreamInput): Promis
   // Transaction : soit tout est enregistré (rêve + tags), soit rien.
   await db.withTransactionAsync(async () => {
     await db.runAsync(
-      `INSERT INTO dreams (id, text, dream_date, type, tone, clarity, characters, search_text, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO dreams (id, text, dream_date, type, tone, clarity, characters, place, search_text, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       id,
       input.text,
       input.dreamDate,
@@ -158,6 +159,7 @@ export async function createDream(db: SQLiteDatabase, input: DreamInput): Promis
       input.tone,
       input.clarity,
       JSON.stringify(input.characters),
+      input.place,
       buildSearchText(input),
       now,
       now,
@@ -180,7 +182,7 @@ export async function updateDream(
     await db.runAsync(
       `UPDATE dreams
        SET text = ?, dream_date = ?, type = ?, tone = ?, clarity = ?,
-           characters = ?, search_text = ?, updated_at = ?
+           characters = ?, place = ?, search_text = ?, updated_at = ?
        WHERE id = ?`,
       input.text,
       input.dreamDate,
@@ -188,6 +190,7 @@ export async function updateDream(
       input.tone,
       input.clarity,
       JSON.stringify(input.characters),
+      input.place,
       buildSearchText(input),
       new Date().toISOString(),
       id,
@@ -213,6 +216,7 @@ export function dreamToInput(dream: Dream): DreamInput {
     tone: dream.tone,
     clarity: dream.clarity,
     characters: dream.characters,
+    place: dream.place,
     tags: dream.tags.map((tag) => tag.label),
   };
 }

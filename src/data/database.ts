@@ -47,7 +47,16 @@ export async function migrateDatabase(db: SQLiteDatabase): Promise<void> {
 
       CREATE INDEX idx_dreams_date ON dreams(dream_date);
     `);
-    version = 1;
+    version = 1;}
+      // Bonus « Évolution du modèle » — version 2 : ajout du lieu du rêve.
+  // ALTER TABLE … ADD COLUMN conserve toutes les lignes existantes ; la valeur par défaut
+  // '' est appliquée aux rêves déjà enregistrés (aucune perte de données).
+  if (version < 2) {
+    await db.execAsync(`
+      ALTER TABLE dreams ADD COLUMN place TEXT NOT NULL DEFAULT '';
+    `);
+    version = 2;
+  
   }
 
   // Pour faire évoluer le schéma plus tard :

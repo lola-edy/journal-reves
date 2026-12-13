@@ -37,6 +37,7 @@ export type Dream = {
   tone: Tone;
   clarity: number; // clarté de 1 (flou) à 5 (très net)
   characters: string[]; // personnages présents
+  place: string; // lieu du rêve (migration v2) ; '' si non renseigné
   tags: Tag[];
   createdAt: string;
   updatedAt: string;
@@ -56,6 +57,7 @@ export function emptyDreamInput(): DreamInput {
     tone: 'neutre',
     clarity: 3,
     characters: [],
+    place: '',
     tags: [],
   };
 }

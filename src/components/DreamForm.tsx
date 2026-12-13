@@ -30,6 +30,7 @@ import {
   TONES,
   type Tone,
 } from '@/types/dream';
+
 type Props = {
   initialValue?: DreamInput;
   submitLabel?: string;
@@ -50,6 +51,7 @@ export default function DreamForm({
   // Les champs texte d'Expo UI utilisent un « état natif » créé avec useNativeState.
   const text = useNativeState(initialValue.text);
   const characters = useNativeState(initialValue.characters.join(', '));
+  const place = useNativeState(initialValue.place);
   const tags = useNativeState(initialValue.tags.join(', '));
 
   // Les autres champs utilisent un useState classique.
@@ -65,6 +67,7 @@ export default function DreamForm({
     const empty = emptyDreamInput();
     text.set(empty.text);
     characters.set('');
+    place.set('');
     tags.set('');
     setDreamDate(empty.dreamDate);
     setType(empty.type);
@@ -80,6 +83,7 @@ export default function DreamForm({
       tone,
       clarity,
       characters: splitList(characters.get()),
+      place: place.get().trim(),
       tags: splitList(tags.get()),
     };
 
@@ -160,6 +164,12 @@ export default function DreamForm({
             value={characters}
             placeholder="Personnages (séparés par des virgules)"
             accessibilityLabel="Personnages"
+            style={{ width: '100%' }}
+          />
+          <TextInput
+            value={place}
+            placeholder="Lieu du rêve (facultatif)"
+            accessibilityLabel="Lieu"
             style={{ width: '100%' }}
           />
           <TextInput
