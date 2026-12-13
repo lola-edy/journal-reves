@@ -46,3 +46,12 @@ export function formatDate(iso: string): string {
     year: 'numeric',
   });
 }
+
+/** Transforme « 2026-12 » en « déc. 2026 » (utilisé par l'écran de statistiques). */
+export function formatMonth(yearMonth: string): string {
+  const [year, month] = yearMonth.split('-').map(Number);
+  return new Date(year, month - 1, 1).toLocaleDateString('fr-FR', {
+    month: 'short',
+    year: 'numeric',
+  });
+}

@@ -10,6 +10,7 @@ export const Colors = {
     backgroundSelected: '#E0E1E6',
     textSecondary: '#60646C',
     error: '#C62828',
+    accent: '#3B5BDB',
   },
   dark: {
     text: '#ffffff',
@@ -18,6 +19,7 @@ export const Colors = {
     backgroundSelected: '#2E3135',
     textSecondary: '#B0B4BA',
     error: '#FF6B6B',
+    accent: '#8DA2FB',
   },
 } as const;
 
