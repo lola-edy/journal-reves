@@ -1,28 +1,42 @@
-// Onglet « Journal » : la liste des rêves, lue depuis la base SQLite.
+// Onglet « Journal » : recherche, filtres et liste des rêves enregistrés.
+// Toucher un rêve ouvre l'écran de modification /dream/<id>.
 
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 
+import DreamFilters from '@/components/DreamFilters';
 import DreamList from '@/components/DreamList';
 import { Screen } from '@/components/Screen';
-import { searchDreams } from '@/data/dream-repository';
-import type { Dream } from '@/types/dream';
+import { type DreamFilters as Filters, listTags, searchDreams } from '@/data/dream-repository';
+import type { Dream, Tag } from '@/types/dream';
 
 export default function JournalScreen() {
   const db = useSQLiteContext();
   const [dreams, setDreams] = useState<Dream[]>([]);
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [filters, setFilters] = useState<Filters>({});
   const [refreshing, setRefreshing] = useState(false);
 
+  const hasFilters = Boolean(filters.query || filters.type || filters.tone || filters.tagId);
+
+  // `filters` fait partie des dépendances : quand un filtre change, la fonction change,
+  // et useFocusEffect relance automatiquement la recherche.
   const load = useCallback(async () => {
     try {
-      setDreams(await searchDreams(db));
+      const [foundDreams, foundTags] = await Promise.all([searchDreams(db, filters), listTags(db)]);
+      setDreams(foundDreams);
+      setTags(foundTags);
+      // Si le tag filtré n'existe plus (rêve supprimé), on retire ce filtre
+      if (filters.tagId && !foundTags.some((tag) => tag.id === filters.tagId)) {
+        setFilters((current) => ({ ...current, tagId: undefined }));
+      }
     } catch (error) {
       console.error(error);
     }
-  }, [db]);
+  }, [db, filters]);
 
-  // Recharge la liste à chaque fois que l'onglet redevient visible
+  // Recharge la liste quand l'onglet redevient visible et quand les filtres changent
   useFocusEffect(
     useCallback(() => {
       load();
@@ -33,13 +47,17 @@ export default function JournalScreen() {
     <Screen>
       <DreamList
         dreams={dreams}
+        header={<DreamFilters value={filters} onChange={setFilters} tags={tags} />}
+        emptyText={
+          hasFilters ? 'Aucun rêve ne correspond à ta recherche.' : 'Aucun rêve pour le moment.'
+        }
+        onPressDream={(dream) => router.push({ pathname: '/dream/[id]', params: { id: dream.id } })}
         refreshing={refreshing}
         onRefresh={async () => {
           setRefreshing(true);
           await load();
           setRefreshing(false);
         }}
-        onPressDream={(dream) => router.push({ pathname: '/dream/[id]', params: { id: dream.id } })}
       />
     </Screen>
   );

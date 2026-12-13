@@ -14,6 +14,8 @@ export function normalizeLabel(label: string): string {
     .replace(/^#+/, '')
     .replace(/\s+/g, ' ')
     .toLowerCase()
+    .replace(/œ/g, 'oe') // « sœur » → « soeur » (œ n'est pas décomposé par NFD)
+    .replace(/æ/g, 'ae')
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '');
 }

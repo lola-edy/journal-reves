@@ -1,7 +1,7 @@
-// src/components/DreamList.tsx
-// Liste des rêves avec FlatList, le composant de liste de React Native :
-// il n'affiche que les lignes visibles et gère le « tirer pour rafraîchir ».
+// Liste des rêves avec FlatList : elle n'affiche que les lignes visibles
+// et gère le « tirer pour rafraîchir ».
 
+import type { ReactElement } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
@@ -10,11 +10,15 @@ import { DREAM_TYPE_LABELS, type Dream } from '@/types/dream';
 
 type Props = {
   dreams: Dream[];
-  /** Optionnel : action au toucher d'un rêve (ex. ouvrir l'écran de modification). */
+  /** Optionnel : action au toucher d'un rêve. */
   onPressDream?: (dream: Dream) => void;
   /** Optionnel : « tirer pour rafraîchir ». */
   refreshing?: boolean;
   onRefresh?: () => void;
+  /** Optionnel : élément affiché au-dessus de la liste (barre de recherche et filtres). */
+  header?: ReactElement;
+  /** Texte affiché quand la liste est vide. */
+  emptyText?: string;
 };
 
 /** Résumé affiché sous le récit : « 2 déc. 2026 · Lucide · #vol #ville » */
@@ -23,7 +27,14 @@ function summary(dream: Dream): string {
   return `${formatDate(dream.dreamDate)} · ${DREAM_TYPE_LABELS[dream.type]} · ${tags}`;
 }
 
-export default function DreamList({ dreams, onPressDream, refreshing = false, onRefresh }: Props) {
+export default function DreamList({
+  dreams,
+  onPressDream,
+  refreshing = false,
+  onRefresh,
+  header,
+  emptyText = 'Aucun rêve pour le moment.',
+}: Props) {
   const theme = useTheme();
 
   return (
@@ -33,10 +44,10 @@ export default function DreamList({ dreams, onPressDream, refreshing = false, on
       refreshing={refreshing}
       onRefresh={onRefresh}
       contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      ListHeaderComponent={header}
       ListEmptyComponent={
-        <Text style={[styles.empty, { color: theme.textSecondary }]}>
-          Aucun rêve pour le moment.
-        </Text>
+        <Text style={[styles.empty, { color: theme.textSecondary }]}>{emptyText}</Text>
       }
       renderItem={({ item }) => (
         <Pressable

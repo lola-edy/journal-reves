@@ -14,8 +14,8 @@ import {
   TextInput,
   useNativeState,
 } from '@expo/ui';
-import { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { useRef, useState } from 'react';
+import { ScrollView, type ScrollViewInstance, StyleSheet } from 'react-native';
 
 import { DateField } from '@/components/DateField';
 import { useTheme } from '@/hooks/use-theme';
@@ -30,7 +30,6 @@ import {
   TONES,
   type Tone,
 } from '@/types/dream';
-
 type Props = {
   initialValue?: DreamInput;
   submitLabel?: string;
@@ -44,6 +43,9 @@ export default function DreamForm({
   onSubmit,
 }: Props) {
   const theme = useTheme();
+
+  // Référence au ScrollView, pour remonter en haut du formulaire après un enregistrement
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   // Les champs texte d'Expo UI utilisent un « état natif » créé avec useNativeState.
   const text = useNativeState(initialValue.text);
@@ -89,7 +91,10 @@ export default function DreamForm({
     setSaving(true);
     try {
       await onSubmit(input);
-      if (!initialValue.text) reset(); // en création, on vide le formulaire
+      if (!initialValue.text) {
+        reset(); // en création, on vide le formulaire
+        scrollRef.current?.scrollTo({ y: 0, animated: false }); // et on remonte en haut
+      }
     } catch (e) {
       console.error(e);
       setError('L’enregistrement a échoué. Réessaie.');
@@ -99,7 +104,10 @@ export default function DreamForm({
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      ref={scrollRef}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled">
       <Host matchContents={{ vertical: true }} colorScheme={theme.scheme} style={{ width: '100%' }}>
         <Column spacing={12} style={{ width: '100%' }}>
           <Text textStyle={{ fontWeight: 'bold' }}>Récit</Text>
