@@ -166,6 +166,7 @@ src/
 - `searchDreams` construit la requête **dynamiquement** : chaque filtre actif ajoute une condition dans `where` et sa valeur dans `params`. Les conditions sont reliées par `AND` : recherche et filtres se combinent.
 - Le filtre par tag utilise une **sous-requête** sur `dream_tags` (`d.id IN (SELECT dream_id FROM dream_tags WHERE tag_id = ?)`). Un simple `WHERE` sur la jointure aurait réduit les tags affichés de chaque rêve au seul tag filtré.
 - `listTags` ne propose que les tags utilisés par au moins un rêve ; `listPlaces` ne propose que les lieux déjà saisis, sans doublon de casse. Si le tag ou le lieu filtré disparaît (rêve supprimé ou modifié), le filtre est retiré automatiquement.
+- **Remise à zéro des filtres** : quand on quitte l'onglet Journal, la recherche et les filtres sont remis à « Tous ». Ils sont conservés quand on ouvre un rêve (l'écran de modification passe par-dessus le Journal), pour retrouver les mêmes résultats au retour.
 
 ### Bonus réalisés
 
@@ -197,6 +198,7 @@ src/
 - **Rechargement du Journal** : la liste devait se mettre à jour après un ajout, une modification, une suppression ou un changement de filtre. Solution : `useFocusEffect` avec un `useCallback` dépendant des filtres.
 - **Position du formulaire** : après un enregistrement, le formulaire restait défilé en bas. Solution : une référence sur le `ScrollView` et un `scrollTo` après la réinitialisation. Avec React Native 0.88, le type de la référence est `ScrollViewInstance`.
 - **Évolution du schéma** : ajouter une colonne sans perdre les données existantes. Solution : migration versionnée avec `PRAGMA user_version`. Les migrations ne s'exécutent qu'au démarrage du `SQLiteProvider` : après un changement de schéma, un rechargement complet de l'application est nécessaire.
+- **Remise à zéro des filtres** : remettre l'état des filtres à zéro ne vidait pas le champ de recherche, car il utilise un état natif initialisé une seule fois. Solution : un `useEffect` dans `DreamFilters` qui resynchronise ce champ. Il a aussi fallu distinguer le changement d'onglet de l'ouverture d'un rêve, avec un indicateur (`useRef`), pour ne pas perdre les filtres au retour d'une modification.
 
 ---
 
