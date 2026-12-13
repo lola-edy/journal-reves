@@ -1,9 +1,10 @@
 // Onglet « Journal » : recherche, filtres et liste des rêves enregistrés.
 // Toucher un rêve ouvre l'écran de modification /dream/<id>.
+// Les filtres sont remis à zéro quand on quitte l'onglet (sauf pour ouvrir un rêve).
 
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import DreamFilters from '@/components/DreamFilters';
 import DreamList from '@/components/DreamList';
@@ -23,6 +24,10 @@ export default function JournalScreen() {
   const [places, setPlaces] = useState<string[]>([]);
   const [filters, setFilters] = useState<Filters>({});
   const [refreshing, setRefreshing] = useState(false);
+
+  // Vrai quand on ouvre un rêve : l'écran de modification passe par-dessus le Journal,
+  // et on veut retrouver les mêmes résultats au retour.
+  const keepFilters = useRef(false);
 
   const hasFilters = Boolean(
     filters.query || filters.type || filters.tone || filters.tagId || filters.place,
@@ -62,6 +67,22 @@ export default function JournalScreen() {
     }, [load]),
   );
 
+  // Remise à zéro des filtres quand on quitte l'onglet.
+  // Cette fonction ne dépend de rien : elle reste la même d'un rendu à l'autre, donc la
+  // fonction de nettoyage ne s'exécute qu'au moment de quitter l'écran (et pas à chaque
+  // changement de filtre, contrairement à l'effet de chargement ci-dessus).
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        if (keepFilters.current) {
+          keepFilters.current = false; // on part vers un rêve : on garde les filtres
+          return;
+        }
+        setFilters({});
+      };
+    }, []),
+  );
+
   return (
     <Screen>
       <DreamList
@@ -70,7 +91,10 @@ export default function JournalScreen() {
         emptyText={
           hasFilters ? 'Aucun rêve ne correspond à ta recherche.' : 'Aucun rêve pour le moment.'
         }
-        onPressDream={(dream) => router.push({ pathname: '/dream/[id]', params: { id: dream.id } })}
+        onPressDream={(dream) => {
+          keepFilters.current = true;
+          router.push({ pathname: '/dream/[id]', params: { id: dream.id } });
+        }}
         refreshing={refreshing}
         onRefresh={async () => {
           setRefreshing(true);

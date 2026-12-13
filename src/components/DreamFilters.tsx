@@ -16,6 +16,7 @@ import {
   TONES,
   type Tone,
 } from '@/types/dream';
+import { useEffect } from 'react';
 
 type Props = {
   value: Filters;
@@ -32,6 +33,13 @@ const ALL = '__all__';
 export default function DreamFilters({ value, onChange, tags, places }: Props) {
   const theme = useTheme();
   const query = useNativeState(value.query ?? '');
+    // Quand les filtres sont remis à zéro depuis l'extérieur (changement d'onglet),
+  // le champ de recherche natif doit être vidé lui aussi. On ne touche pas au champ
+  // pendant la saisie : dans ce cas sa valeur est déjà celle des filtres.
+  useEffect(() => {
+    const expected = value.query ?? '';
+    if (query.get() !== expected) query.set(expected);
+  }, [value.query, query]);
 
   return (
     <Host
